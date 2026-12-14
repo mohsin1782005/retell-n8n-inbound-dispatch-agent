@@ -82,13 +82,13 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,min(6vw,8.6vh
 .grad{background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%}
 @keyframes shift{to{background-position:100% 0}}
 .lead{margin-top:22px;font-size:clamp(16px,2.3vh,19.5px);line-height:1.6;color:var(--on-dark-2);max-width:31em}
-.cta{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+.cta{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:16.5px;padding:16px 28px;border-radius:99px;text-decoration:none;border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .3s,background-position .5s,border-color .2s}
 .btn.primary{color:#06121F;background:var(--thermal);background-size:170% 100%;box-shadow:0 10px 34px -10px rgba(139,124,255,.9)}
 .btn.primary:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(255,122,69,.7)}
 .btn.ghost{color:var(--on-dark);border-color:rgba(232,241,248,.28);background:rgba(232,241,248,.04)}
 .btn.ghost:hover{border-color:var(--cold);transform:translateY(-2px)}
-.note{margin-top:16px;font-size:14.5px;color:var(--on-dark-2);min-height:1.6em}
+.note{margin-top:28px;font-size:14.5px;color:var(--on-dark-2);min-height:1.6em}
 
 .hero-viz{display:grid;justify-items:center;gap:0}
 .float{animation:float 7s ease-in-out infinite}
@@ -368,9 +368,9 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(32px,4.2vw,56px);l
 @media (min-width:1001px) and (max-height:720px){
   .hero{padding:80px 0 40px}
   .lead{margin-top:12px}
-  .cta{margin-top:16px}
+  .cta{margin-top:26px}
   .btn{padding:12px 22px;font-size:15.5px}
-  .note{margin-top:10px}
+  .note{margin-top:18px}
   .call{margin-top:8px;padding:12px 16px 10px}
   .call-top{padding-bottom:10px}
   .msgs{padding:10px 0 6px}

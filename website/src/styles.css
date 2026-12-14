@@ -64,7 +64,7 @@ button{font:inherit;cursor:pointer}
 .mnav a{padding:16px 0;text-decoration:none;font-family:var(--display);font-size:22px;border-bottom:1px solid var(--line-d)}
 
 /* ---------- hero ---------- */
-.hero{position:relative;background:var(--abyss);color:var(--on-dark);overflow:hidden;padding:96px 0 32px;min-height:100vh;min-height:100svh;display:flex;align-items:center}
+.hero{position:relative;background:var(--abyss);color:var(--on-dark);overflow:hidden;padding:96px 0 64px;min-height:100vh;min-height:100svh;display:flex;align-items:center}
 .hero>.wrap{width:100%}
 .blob{position:absolute;border-radius:50%;pointer-events:none;opacity:.55;will-change:transform;background:radial-gradient(circle,var(--c) 0,transparent 68%)}
 .b1{width:520px;height:520px;--c:#1B9FD6;top:-140px;right:-60px;animation:drift 16s ease-in-out infinite alternate}
@@ -123,7 +123,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,min(6vw,8.6vh
 .seg button.on{color:#06121F}
 .seg button>span:not(.segpill){position:relative;z-index:1}
 .segpill{position:absolute;inset:0;border-radius:99px;background:var(--thermal)}
-.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:14px 0 8px;height:clamp(150px,25vh,226px);overflow:hidden}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:14px 0 8px;height:clamp(140px,22vh,216px);overflow:hidden}
 .result-slot{min-height:84px}
 .msg{font-size:15px;line-height:1.45;padding:10px 14px;border-radius:16px;max-width:88%;display:flex;gap:10px;align-items:flex-start}
 .msg.me{justify-self:end;background:rgba(232,241,248,.1);border-bottom-right-radius:5px}
@@ -366,7 +366,7 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(32px,4.2vw,56px);l
 
 /* short laptop screens: tighten the hero so it still fits in one view */
 @media (min-width:1001px) and (max-height:720px){
-  .hero{padding:80px 0 14px}
+  .hero{padding:80px 0 40px}
   .lead{margin-top:12px}
   .cta{margin-top:16px}
   .btn{padding:12px 22px;font-size:15.5px}

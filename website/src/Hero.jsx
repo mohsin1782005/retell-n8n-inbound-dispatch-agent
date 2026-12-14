@@ -121,7 +121,7 @@ export function Orb({ talking, onTalk, size = 280 }) {
 
 // The orb shrinks on short screens so the whole hero fits in one view.
 function useOrbSize() {
-  const calc = () => (window.innerWidth < 1000 ? 260 : Math.round(Math.min(280, Math.max(190, window.innerHeight * 0.29))))
+  const calc = () => (window.innerWidth < 1000 ? 260 : Math.round(Math.min(280, Math.max(180, window.innerHeight * 0.26))))
   const [size, setSize] = useState(calc)
   useEffect(() => {
     const f = () => setSize(calc())

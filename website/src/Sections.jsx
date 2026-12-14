@@ -26,7 +26,7 @@ export function VoiceLine({ dark = false }) {
   )
 }
 
-const TICKER = ['Answers every call', 'Live transfer to on-call', 'Books the slot while you talk', 'Summary in your inbox', 'Open on Sundays and holidays', 'Never puts you on hold']
+const TICKER = ['Answers every call', 'Emergencies alert the on-call team', 'Books the slot while you talk', 'Summary in your inbox', 'Open on Sundays and holidays', 'Never puts you on hold']
 export function Ticker() {
   const items = [...TICKER, ...TICKER]
   return (
@@ -135,12 +135,12 @@ export function How() {
         </Reveal>
 
         <div className="lanes">
-          <Lane kind="em" title="Emergency" badge="Live transfer" steps={['Takes your name, address and what is happening.', 'Transfers the call live to the on-call engineer.', 'If nobody picks up, takes a message and flags it urgent.']} />
+          <Lane kind="em" title="Emergency" badge="On-call alerted" steps={['Takes your name, address, callback number and what is happening.', 'Alerts the on-call technician straight away.', 'A technician calls you back within fifteen minutes.']} />
           <Lane kind="rt" title="Routine request" badge="Booked in the call" steps={['Takes your details and the issue.', 'Offers the next free slots and books the one you choose.', 'Emails you a summary. The team sees it on the board.']} />
         </div>
 
         <Reveal delay={0.1}>
-          <p className="after"><b>Outside opening hours?</b> The line still answers. Emergencies are transferred, and routine requests are booked for the next working day. Wrong number? It says so politely and ends the call.</p>
+          <p className="after"><b>Outside opening hours?</b> The line still answers. Emergencies alert the on-call technician, and routine requests are booked for the next working day. Wrong number? It says so politely and ends the call.</p>
         </Reveal>
       </div>
     </section>
@@ -148,14 +148,14 @@ export function How() {
 }
 
 const FEED = [
-  ['09:12', 'Priya Nair', '14 Alder Court', 'Water through kitchen ceiling', 'em', 'Emergency', 'ok', 'Transferred', '0:48'],
+  ['09:12', 'Priya Nair', '14 Alder Court', 'Water through kitchen ceiling', 'em', 'Emergency', 'ok', 'Tech alerted', '0:48'],
   ['09:48', 'Tom Hallett', '3 Whitby Row', 'Annual boiler service', 'rt', 'Routine', 'ok', 'Booked Thu 10:00', '1:32'],
-  ['11:05', 'Amelia Cross', '52 Linden Road', 'No heating, elderly resident', 'em', 'Emergency', 'msg', 'Message taken', '0:51'],
+  ['11:05', 'Amelia Cross', '52 Linden Road', 'No heating, elderly resident', 'em', 'Emergency', 'msg', 'Callback pending', '0:51'],
   ['13:30', 'Daniel Osei', '9 Mill Lane', 'Air conditioning not cooling', 'rt', 'Routine', 'ok', 'Booked Fri 14:00', '1:44'],
   ['14:02', 'Grace Whitlock', '27 Harbour Street', 'Dripping tap in bathroom', 'rt', 'Routine', 'ok', 'Booked Mon 09:00', '1:18'],
-  ['15:41', 'Marcus Webb', '6 Orchard Close', 'Pipe burst under sink', 'em', 'Emergency', 'ok', 'Transferred', '0:39'],
+  ['15:41', 'Marcus Webb', '6 Orchard Close', 'Pipe burst under sink', 'em', 'Emergency', 'ok', 'Tech alerted', '0:39'],
   ['16:20', 'Hannah Pryce', '81 Fenwick Road', 'Water heater replacement quote', 'rt', 'Routine', 'ok', 'Booked Wed 11:30', '2:05'],
-  ['17:55', 'Samir Patel', '4 Kestrel Way', 'Radiator leaking, ground floor', 'em', 'Emergency', 'ok', 'Transferred', '0:44'],
+  ['17:55', 'Samir Patel', '4 Kestrel Way', 'Radiator leaking, ground floor', 'em', 'Emergency', 'ok', 'Tech alerted', '0:44'],
 ]
 
 const WHEN = ['Just now', '4 min ago', '11 min ago', '26 min ago']

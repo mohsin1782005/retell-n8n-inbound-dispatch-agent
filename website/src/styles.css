@@ -64,7 +64,8 @@ button{font:inherit;cursor:pointer}
 .mnav a{padding:16px 0;text-decoration:none;font-family:var(--display);font-size:22px;border-bottom:1px solid var(--line-d)}
 
 /* ---------- hero ---------- */
-.hero{position:relative;background:var(--abyss);color:var(--on-dark);overflow:hidden;padding:150px 0 110px}
+.hero{position:relative;background:var(--abyss);color:var(--on-dark);overflow:hidden;padding:96px 0 32px;min-height:100vh;min-height:100svh;display:flex;align-items:center}
+.hero>.wrap{width:100%}
 .blob{position:absolute;border-radius:50%;pointer-events:none;opacity:.55;will-change:transform;background:radial-gradient(circle,var(--c) 0,transparent 68%)}
 .b1{width:520px;height:520px;--c:#1B9FD6;top:-140px;right:-60px;animation:drift 16s ease-in-out infinite alternate}
 .b2{width:460px;height:460px;--c:#FF7A45;bottom:-220px;left:-120px;opacity:.28;animation:drift 20s ease-in-out infinite alternate-reverse}
@@ -75,13 +76,13 @@ button{font:inherit;cursor:pointer}
 .hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
 .hero-in>*{min-width:0}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:var(--cold);border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.08);padding:7px 16px 7px 14px;border-radius:99px;margin-bottom:28px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,80px);line-height:1.02;letter-spacing:-.035em}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,min(6vw,8.6vh),80px);line-height:1.02;letter-spacing:-.035em}
 .wmask{display:inline-block;overflow:hidden;vertical-align:top;padding:.2em .04em .12em;margin:-.2em .22em -.12em 0}
 .wmask>span{display:inline-block}
 .grad{background:var(--thermal);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%}
 @keyframes shift{to{background-position:100% 0}}
-.lead{margin-top:28px;font-size:19.5px;line-height:1.6;color:var(--on-dark-2);max-width:31em}
-.cta{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
+.lead{margin-top:22px;font-size:clamp(16px,2.3vh,19.5px);line-height:1.6;color:var(--on-dark-2);max-width:31em}
+.cta{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:16.5px;padding:16px 28px;border-radius:99px;text-decoration:none;border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .3s,background-position .5s,border-color .2s}
 .btn.primary{color:#06121F;background:var(--thermal);background-size:170% 100%;box-shadow:0 10px 34px -10px rgba(139,124,255,.9)}
 .btn.primary:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(255,122,69,.7)}
@@ -112,7 +113,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,80px);lin
 .orb-label{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:13.5px;font-weight:600;color:var(--on-dark);background:rgba(15,43,70,.95);border:1px solid var(--line-d);padding:5px 14px;border-radius:99px;white-space:nowrap;z-index:3}
 
 /* call demo */
-.call{width:100%;max-width:470px;margin-top:34px;background:rgba(15,43,70,.92);border:1px solid var(--line-d);border-radius:22px;padding:18px 18px 16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.8);position:relative;z-index:2}
+.call{width:100%;max-width:470px;margin-top:18px;background:rgba(15,43,70,.92);border:1px solid var(--line-d);border-radius:22px;padding:18px 18px 16px;box-shadow:0 30px 70px -30px rgba(0,0,0,.8);position:relative;z-index:2}
 .call-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line-d)}
 .live-dot{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--on-dark-2)}
 .live-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:pulse 1.8s infinite}
@@ -122,7 +123,8 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,6vw,80px);lin
 .seg button.on{color:#06121F}
 .seg button>span:not(.segpill){position:relative;z-index:1}
 .segpill{position:absolute;inset:0;border-radius:99px;background:var(--thermal)}
-.msgs{display:grid;gap:10px;padding:16px 0 8px;min-height:236px;align-content:start}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:14px 0 8px;height:clamp(150px,25vh,226px);overflow:hidden}
+.result-slot{min-height:84px}
 .msg{font-size:15px;line-height:1.45;padding:10px 14px;border-radius:16px;max-width:88%;display:flex;gap:10px;align-items:flex-start}
 .msg.me{justify-self:end;background:rgba(232,241,248,.1);border-bottom-right-radius:5px}
 .msg.ai{justify-self:start;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.22);border-bottom-left-radius:5px;color:#D5F6FC}
@@ -250,7 +252,7 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(32px,4.2vw,56px);l
 @media (max-width:1000px){
   .nav{display:none}
   .burger{display:block}
-  .hero{padding:124px 0 80px}
+  .hero{padding:124px 0 80px;display:block;min-height:0}
   .hero-in,.cta-in,.lanes,.facts{grid-template-columns:minmax(0,1fr)}
   .hero-in{gap:44px}
   .bento{grid-template-columns:minmax(0,1fr)}
@@ -361,3 +363,18 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(32px,4.2vw,56px);l
 .ring,.fab-ring{will-change:transform,opacity}
 /* sections that are off screen stop their infinite animations (set by an IntersectionObserver in main.jsx) */
 .is-off *,.is-off *::before,.is-off *::after{animation-play-state:paused!important}
+
+/* short laptop screens: tighten the hero so it still fits in one view */
+@media (min-width:1001px) and (max-height:720px){
+  .hero{padding:80px 0 14px}
+  .lead{margin-top:12px}
+  .cta{margin-top:16px}
+  .btn{padding:12px 22px;font-size:15.5px}
+  .note{margin-top:10px}
+  .call{margin-top:8px;padding:12px 16px 10px}
+  .call-top{padding-bottom:10px}
+  .msgs{padding:10px 0 6px}
+  .result-slot{min-height:70px}
+}
+/* older chat lines fade out at the top instead of being cut off */
+.msgs{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px);mask-image:linear-gradient(to bottom,transparent 0,#000 22px)}

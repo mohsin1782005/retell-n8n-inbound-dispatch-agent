@@ -11,12 +11,12 @@ const SCENARIOS = {
       ['c', 'Water is coming through my kitchen ceiling.'],
       ['d', "I'm sorry, let's get someone to you now. Name and address?"],
       ['c', 'Priya Nair, 14 Alder Court.'],
-      ['d', 'This is an emergency. Connecting you to our on-call engineer now.'],
+      ['d', "This is an emergency. I'm alerting our on-call technician now. They will call you back within fifteen minutes."],
     ],
     urgency: 'Emergency',
-    result: 'Transferring live to on-call',
+    result: 'On-call technician alerted',
     kind: 'em',
-    foot: 'No answer? It takes a message and flags it urgent.',
+    foot: 'The call is flagged urgent and appears on the board.',
   },
   routine: {
     label: 'Routine',
@@ -91,17 +91,19 @@ function CallDemo() {
         )}
       </div>
 
-      <AnimatePresence>
-        {done && (
-          <motion.div className="result" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <div>
-              <span className={`chip ${sc.kind}`}>{sc.urgency}</span>
-              <span className="chip res">{sc.result}</span>
-            </div>
-            <small>{sc.foot}</small>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="result-slot">
+        <AnimatePresence>
+          {done && (
+            <motion.div className="result" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <div>
+                <span className={`chip ${sc.kind}`}>{sc.urgency}</span>
+                <span className="chip res">{sc.result}</span>
+              </div>
+              <small>{sc.foot}</small>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }
@@ -117,7 +119,20 @@ export function Orb({ talking, onTalk, size = 280 }) {
   )
 }
 
+// The orb shrinks on short screens so the whole hero fits in one view.
+function useOrbSize() {
+  const calc = () => (window.innerWidth < 1000 ? 260 : Math.round(Math.min(280, Math.max(190, window.innerHeight * 0.29))))
+  const [size, setSize] = useState(calc)
+  useEffect(() => {
+    const f = () => setSize(calc())
+    window.addEventListener('resize', f)
+    return () => window.removeEventListener('resize', f)
+  }, [])
+  return size
+}
+
 export default function Hero({ talking, onTalk, note }) {
+  const orbSize = useOrbSize()
   const { scrollY } = useScroll()
   const y = useTransform(scrollY, [0, 600], [0, 90])
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -148,7 +163,7 @@ export default function Hero({ talking, onTalk, note }) {
           </h1>
 
           <motion.p className="lead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.7 }}>
-            Plumbing, heating and cooling, backed by a dispatcher that answers every call. Emergencies go straight to an engineer. Everything else gets booked on the spot.
+            Plumbing, heating and cooling, backed by a dispatcher that answers every call. Emergencies alert the on-call technician at once. Everything else gets booked on the spot.
           </motion.p>
 
           <motion.div className="cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.7 }}>
@@ -162,7 +177,7 @@ export default function Hero({ talking, onTalk, note }) {
 
         <motion.div className="hero-viz" style={reduce ? undefined : { y }}>
           <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}>
-            <div className="float"><Orb talking={talking} onTalk={onTalk} /></div>
+            <div className="float"><Orb talking={talking} onTalk={onTalk} size={orbSize} /></div>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
             <CallDemo />

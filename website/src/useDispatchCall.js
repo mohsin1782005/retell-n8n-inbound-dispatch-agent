@@ -3,8 +3,9 @@ import { RetellClient } from 'retell-client-js-sdk'
 
 // Public values only. The Retell public key is meant for browsers and is limited
 // to the domains allowed in the Retell dashboard. No secret API key lives here.
-const PUBLIC_KEY = import.meta.env.VITE_RETELL_PUBLIC_KEY
-const AGENT_ID = import.meta.env.VITE_RETELL_AGENT_ID
+// Env vars override these defaults (see env.example).
+const PUBLIC_KEY = import.meta.env.VITE_RETELL_PUBLIC_KEY || 'public_key_76f52ebe2693cd59d5f10'
+const AGENT_ID = import.meta.env.VITE_RETELL_AGENT_ID || 'agent_ae8b941cec621026f8973e7c23'
 const MAX_CALL_MS = 3 * 60 * 1000 // hard stop so a left-open tab cannot burn credits
 
 export const voiceConfigured = Boolean(PUBLIC_KEY && AGENT_ID)

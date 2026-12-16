@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="assets/portfolio-image.png" alt="AI Inbound Dispatch Agent: website, Retell AI voice agent, n8n workflow and Google Sheets call log" width="100%">
+</p>
+
 # AI Inbound Dispatch Agent with Emergency Escalation
 
 A portfolio project: an AI voice receptionist for a fictional home-services company (plumbing, heating and cooling) that answers every call, escalates emergencies to the on-call technician, books routine jobs, and logs every call.
+
+**Video walkthrough:** [Watch on Loom](https://www.loom.com/share/9ef525e7ceb4497fb5aca5bbfed7be0a)
+**Live site:** [retell-n8n-inbound-dispatch-agent.vercel.app](https://retell-n8n-inbound-dispatch-agent.vercel.app)
+**Case study:** [Case-Study.pdf](case-study/Case-Study.pdf)
 
 **Status:** website and Retell voice agent are built and connected (browser calls). Backend tools and the n8n automation are in progress (see the plan below).
 

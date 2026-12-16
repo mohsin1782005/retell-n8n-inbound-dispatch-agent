@@ -1,0 +1,465 @@
+{
+  "name": "Marlowe and Vane dispatch call logger",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 760,
+        "height": 440,
+        "content": "## Marlowe & Vane dispatch call logger\nReceives the Retell **post-call webhook**, logs the call to Google Sheets, emails a summary, and alerts the on-call technician for emergencies.\n\n**Set up once**\n1. Google Sheets node: pick your credential, paste your Sheet ID, and use a tab named `Calls` with these headers in row 1:\n`call_id, logged_at, started_at, duration_sec, call_type, customer_name, callback_number, service_address, issue, urgency, outcome, summary, sentiment, disconnection_reason, recording_url`\n2. The three email nodes: pick your SMTP credential and set the from and to addresses.\n3. In Retell, open the agent, then **Post call extraction**, and add these text fields: `customer_name`, `service_address`, `callback_number`, `issue`, `urgency` (value Emergency or Routine).\n4. In Retell, set the agent **Webhook URL** to this workflow's *Production URL* (a public tunnel URL if n8n runs on your laptop) and activate the workflow.\n\n**Testing:** the webhook node holds a sample payload. Click *Execute workflow* to run it without a real call (pinned data is ignored in production).\n**Duplicates:** repeated deliveries of the same call_id are ignored. This works once the workflow is active."
+      },
+      "id": "d4ff5700-ed4f-571f-b355-af7dac4613ac",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "retell-dispatch",
+        "responseMode": "onReceived",
+        "options": {
+          "responseData": "{\"received\":true}"
+        }
+      },
+      "id": "75edac5d-eb5b-56d2-af0f-bc5ec55b6573",
+      "name": "Retell Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        260
+      ],
+      "webhookId": "f146368d-46f7-5c49-9c53-1cf043ec150d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f9e79f0d-0a88-5a8d-ad52-c1275326ea08",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "call_analyzed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0e423a1e-5545-5b78-be21-1c89c76d167b",
+      "name": "Is call_analyzed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8adb9de2-4cbe-5c2d-b12d-049eab383afd",
+      "name": "Ignore other events",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        480,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the Retell post-call payload into one clean row.\nconst body = $input.first().json.body || $input.first().json;\nconst call = body.call || {};\nconst analysis = call.call_analysis || {};\nconst custom = analysis.custom_analysis_data || {};\n\nconst clean = (v) => (v === undefined || v === null ? '' : String(v).trim());\nconst summary = clean(analysis.call_summary);\nconst transcript = clean(call.transcript);\nconst haystack = (summary + ' ' + transcript).toLowerCase();\n\n// Urgency: use the value extracted by Retell, fall back to keywords if it is missing.\nconst EMERGENCY_WORDS = ['flood', 'burst', 'gas smell', 'smell gas', 'sewage', 'no heat', 'spark', 'smoke', 'burning', 'emergency'];\nlet urgency = clean(custom.urgency).toLowerCase();\nif (!['emergency', 'routine'].includes(urgency)) {\n  urgency = EMERGENCY_WORDS.some((w) => haystack.includes(w)) ? 'emergency' : 'routine';\n}\n\nconst customer_name = clean(custom.customer_name);\nconst service_address = clean(custom.service_address);\nconst callback_number = clean(custom.callback_number);\nconst issue = clean(custom.issue);\n\n// Wrong number or no request: nothing useful was collected.\nconst hasRequest = Boolean(issue || customer_name || service_address);\nlet outcome = 'No service request';\nif (hasRequest) outcome = urgency === 'emergency' ? 'Tech alerted' : 'Booking requested';\n\nconst start = call.start_timestamp || null;\nconst end = call.end_timestamp || null;\nconst durationMs = call.duration_ms || (start && end ? end - start : 0);\n\nreturn [{\n  json: {\n    call_id: clean(call.call_id),\n    logged_at: new Date().toISOString(),\n    started_at: start ? new Date(start).toISOString() : '',\n    duration_sec: Math.round(durationMs / 1000),\n    call_type: clean(call.call_type),\n    customer_name,\n    callback_number,\n    service_address,\n    issue,\n    urgency: urgency === 'emergency' ? 'Emergency' : 'Routine',\n    outcome,\n    summary,\n    sentiment: clean(analysis.user_sentiment),\n    disconnection_reason: clean(call.disconnection_reason),\n    recording_url: clean(call.recording_url),\n  },\n}];"
+      },
+      "id": "3cc28a8f-b020-5a15-9b25-dace5e56d467",
+      "name": "Normalize call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retell can deliver the same webhook more than once. Remember the last 500 call ids and skip repeats.\nconst store = $getWorkflowStaticData('global');\nconst seen = store.seenCalls || [];\nconst item = $input.first().json;\nconst duplicate = item.call_id !== '' && seen.includes(item.call_id);\nif (!duplicate && item.call_id) {\n  seen.push(item.call_id);\n  store.seenCalls = seen.slice(-500);\n}\nreturn [{ json: { ...item, is_duplicate: duplicate } }];"
+      },
+      "id": "fcc1c083-2e0c-552a-b4c8-5703bb6d9c3e",
+      "name": "Duplicate check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f2ee68c-f2ba-596b-ab73-4b2c9348d4cb",
+              "leftValue": "={{ $json.is_duplicate }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c50661ed-9fbb-54df-894c-8c18e363e08b",
+      "name": "New call?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ba090189-db33-5dad-94a0-fcd236b3c96b",
+      "name": "Skip duplicate",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Calls",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "call_id": "={{ $json.call_id }}",
+            "logged_at": "={{ $json.logged_at }}",
+            "started_at": "={{ $json.started_at }}",
+            "duration_sec": "={{ $json.duration_sec }}",
+            "call_type": "={{ $json.call_type }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "callback_number": "={{ $json.callback_number }}",
+            "service_address": "={{ $json.service_address }}",
+            "issue": "={{ $json.issue }}",
+            "urgency": "={{ $json.urgency }}",
+            "outcome": "={{ $json.outcome }}",
+            "summary": "={{ $json.summary }}",
+            "sentiment": "={{ $json.sentiment }}",
+            "disconnection_reason": "={{ $json.disconnection_reason }}",
+            "recording_url": "={{ $json.recording_url }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "8d621547-7faf-553d-a3f8-14763f01a931",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        260
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "dispatch@example.com",
+        "toEmail": "team@example.com",
+        "subject": "=[{{ $('Normalize call').item.json.urgency }}] {{ $('Normalize call').item.json.issue || 'Call received' }}",
+        "emailFormat": "html",
+        "html": "=<h2>Call logged: {{ $('Normalize call').item.json.urgency }}</h2><p><b>Name:</b> {{ $('Normalize call').item.json.customer_name || 'Not given' }}<br><b>Callback:</b> {{ $('Normalize call').item.json.callback_number || 'Not given' }}<br><b>Address:</b> {{ $('Normalize call').item.json.service_address || 'Not given' }}<br><b>Issue:</b> {{ $('Normalize call').item.json.issue || 'Not given' }}<br><b>Outcome:</b> {{ $('Normalize call').item.json.outcome }}<br><b>Duration:</b> {{ $('Normalize call').item.json.duration_sec }} seconds</p><p>{{ $('Normalize call').item.json.summary }}</p><p style=\"color:#666\">Call ID: {{ $('Normalize call').item.json.call_id }}</p>",
+        "options": {}
+      },
+      "id": "90cd19e3-93db-53d8-b782-cac1f555e555",
+      "name": "Email call summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1480,
+        160
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e2bad87e-647a-544d-8756-d9d91afa3e62",
+              "leftValue": "={{ $('Normalize call').item.json.urgency }}",
+              "rightValue": "Emergency",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c6735e8f-6df9-5979-b158-72e348339ac9",
+      "name": "Is emergency?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1480,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "dispatch@example.com",
+        "toEmail": "oncall@example.com",
+        "subject": "=URGENT: {{ $('Normalize call').item.json.issue || 'Emergency call' }} at {{ $('Normalize call').item.json.service_address || 'unknown address' }}",
+        "emailFormat": "html",
+        "html": "=<h2 style=\"color:#c0392b\">EMERGENCY: call the customer back now</h2><p><b>Name:</b> {{ $('Normalize call').item.json.customer_name || 'Not given' }}<br><b>Callback:</b> {{ $('Normalize call').item.json.callback_number || 'Not given' }}<br><b>Address:</b> {{ $('Normalize call').item.json.service_address || 'Not given' }}<br><b>Issue:</b> {{ $('Normalize call').item.json.issue || 'Not given' }}</p><p>The caller was told a technician will call back within 15 minutes.</p>",
+        "options": {}
+      },
+      "id": "b7fad9f8-76c8-58e2-bb37-0bef102bf582",
+      "name": "Alert on-call technician",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1720,
+        320
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "dispatch@example.com",
+        "toEmail": "team@example.com",
+        "subject": "=Dispatch log FAILED for call {{ $('Normalize call').item.json.call_id }}",
+        "emailFormat": "html",
+        "html": "=<p>The call could not be written to Google Sheets after 3 tries. Details so the team can act manually:</p><p><b>Urgency:</b> {{ $('Normalize call').item.json.urgency }}<br><b>Name:</b> {{ $('Normalize call').item.json.customer_name }}<br><b>Callback:</b> {{ $('Normalize call').item.json.callback_number }}<br><b>Address:</b> {{ $('Normalize call').item.json.service_address }}<br><b>Issue:</b> {{ $('Normalize call').item.json.issue }}</p>",
+        "options": {}
+      },
+      "id": "a25d041e-d6b8-5941-973f-174a6f1d3aff",
+      "name": "Email: logging failed",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1480,
+        560
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Retell Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is call_analyzed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is call_analyzed?": {
+      "main": [
+        [
+          {
+            "node": "Normalize call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore other events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize call": {
+      "main": [
+        [
+          {
+            "node": "Duplicate check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate check": {
+      "main": [
+        [
+          {
+            "node": "New call?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New call?": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Email call summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is emergency?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: logging failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is emergency?": {
+      "main": [
+        [
+          {
+            "node": "Alert on-call technician",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Retell Webhook": [
+      {
+        "json": {
+          "headers": {},
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "call_analyzed",
+            "call": {
+              "call_id": "call_sample_0001",
+              "call_type": "web_call",
+              "agent_id": "agent_sample",
+              "start_timestamp": 1797254414000,
+              "end_timestamp": 1797254486000,
+              "duration_ms": 72000,
+              "disconnection_reason": "user_hangup",
+              "transcript": "Agent: Hello, I'm from Marlowe and Vane. How can I assist you?\nUser: Water is flooding my kitchen.",
+              "call_analysis": {
+                "call_summary": "Caller reported a burst pipe flooding the kitchen. Details taken and the on-call technician was alerted.",
+                "user_sentiment": "Negative",
+                "custom_analysis_data": {
+                  "customer_name": "Sample Caller",
+                  "service_address": "191 Seventh Street, New York",
+                  "callback_number": "732 78 237 45",
+                  "issue": "Burst pipe flooding kitchen",
+                  "urgency": "Emergency"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi"
+  },
+  "versionId": "d644d3d0-40df-5a62-a017-e5100d9e19e3",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

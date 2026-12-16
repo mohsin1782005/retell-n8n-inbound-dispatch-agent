@@ -10,7 +10,7 @@ A portfolio project: an AI voice receptionist for a fictional home-services comp
 **Live site:** [retell-n8n-inbound-dispatch-agent.vercel.app](https://retell-n8n-inbound-dispatch-agent.vercel.app)
 **Case study:** [Case-Study.pdf](case-study/Case-Study.pdf)
 
-**Status:** website and Retell voice agent are built and connected (browser calls). Backend tools and the n8n automation are in progress (see the plan below).
+**Status:** website, Retell voice agent, backend and n8n workflow are built (browser calls). Import the workflow from [`n8n/dispatch-call-logger.json`](n8n/dispatch-call-logger.json).
 
 ## What it will do
 

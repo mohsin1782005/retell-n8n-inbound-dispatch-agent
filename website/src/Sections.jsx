@@ -199,7 +199,6 @@ export function Board() {
             ))}
           </AnimatePresence>
         </Reveal>
-        <p className="foot">Sample data. The live board reads from the same log the dispatcher writes to.</p>
       </div>
     </section>
   )

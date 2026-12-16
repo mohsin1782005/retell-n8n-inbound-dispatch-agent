@@ -4,7 +4,7 @@
 
 # AI Inbound Dispatch Agent with Emergency Escalation
 
-A portfolio project: an AI voice receptionist for a fictional home-services company (plumbing, heating and cooling) that answers every call, escalates emergencies to the on-call technician, books routine jobs, and logs every call.
+An AI voice agent for a home-services company (plumbing, heating and cooling) that answers every call, escalates emergencies to the on-call technician, books routine jobs, and logs every call.
 
 **Video walkthrough:** [Watch on Loom](https://www.loom.com/share/9ef525e7ceb4497fb5aca5bbfed7be0a)
 **Live site:** [retell-n8n-inbound-dispatch-agent.vercel.app](https://retell-n8n-inbound-dispatch-agent.vercel.app)
@@ -12,23 +12,23 @@ A portfolio project: an AI voice receptionist for a fictional home-services comp
 
 **Status:** website, Retell voice agent, backend and n8n workflow are built (browser calls). Import the workflow from [`n8n/dispatch-call-logger.json`](n8n/dispatch-call-logger.json).
 
-## What it will do
+## What it does
 
 1. Answer the call and collect name, address, issue and urgency.
 2. **Emergency:** tell the caller the on-call technician is being alerted, take a callback number, and flag the call urgent. The technician is alerted by n8n (email or Slack). Calls run in the browser, so there is no live phone transfer.
-3. **Routine request:** offer a free slot and book it.
-4. After the call, a post-call webhook sends the call data to a backend that logs it and triggers an email summary.
+3. **Routine request:** offer two time windows and record a booking request.
+4. After the call, a post-call webhook sends the call data to n8n, which logs it to Google Sheets and emails a summary.
 5. Handle edge cases: after-hours calls, wrong numbers, interruptions, and failed webhooks (retry with duplicate check).
 
-## Architecture (planned)
+## Architecture
 
 ```
 Caller (browser web call)  ->  Retell AI voice agent
-                          |-- tool calls ----------->  FastAPI service (check slot, book, log)
-                          '-- post-call webhook ----->  FastAPI  ->  n8n (self-hosted, Docker)
-                                                                       |-- call log (Google Sheets or Airtable)
-                                                                       |-- email summary
-                                                                       '-- urgent alert to on-call technician
+                          '-- post-call webhook ----->  n8n (self-hosted, Docker)
+                                                          |-- duplicate check
+                                                          |-- call log (Google Sheets)
+                                                          |-- email summary
+                                                          '-- urgent alert to on-call technician
 ```
 
 ## Tech stack
@@ -36,18 +36,16 @@ Caller (browser web call)  ->  Retell AI voice agent
 | Layer | Tool |
 |---|---|
 | Voice agent | Retell AI |
-| Backend tools and webhook | Python, FastAPI |
-| Automation | n8n (self-hosted with Docker) |
-| Data | Google Sheets or Airtable |
+| Automation and webhook | n8n (self-hosted with Docker) |
+| Data | Google Sheets |
 | Website | React, Vite, Framer Motion |
 
 ## Repository layout
 
 ```
-website/   React source for the clinic-style marketing site and live dispatch board
+website/   React source for the marketing site and live dispatch board
+n8n/       Importable n8n workflow (dispatch-call-logger.json)
 ```
-
-More folders (`backend/`, `n8n/`, `docs/`) will be added as each part is built.
 
 ## Run the website
 
@@ -62,7 +60,6 @@ npm run dev
 
 ## Notes
 
-- Portfolio project. The company, calls and bookings are illustrative.
 - The "Talk to dispatch" buttons start a live browser call with the Retell agent. Calls are capped at 3 minutes in the page.
 
 Built by Muhammad Mohsin, AI Automation Engineer.
